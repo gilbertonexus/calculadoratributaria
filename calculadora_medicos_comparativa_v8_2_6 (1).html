@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Calculadora Tributária Médicos — Nexus (v6)</title>
+<style>
+  :root{ --primary:#0E7C86; --secondary:#0B3C49; --accent:#06B6D4; }
+  body{margin:0;background:linear-gradient(180deg,var(--secondary),#08252E);font-family:Arial,Helvetica,sans-serif;color:#0B3C49;min-height:100vh;display:flex;justify-content:center;align-items:flex-start}
+  .wrap{width:100%;max-width:980px;padding:20px}
+  .banner{background:var(--secondary);color:#fff;border-radius:16px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+  .brand h1{margin:0;font-size:20px;font-weight:800}
+  .brand small{opacity:.85}
+  .contacts{text-align:right;font-size:14px;line-height:1.35}
+  .contacts a{color:#fff;text-decoration:none;border-bottom:1px dashed rgba(255,255,255,.35)}
+  .card{background:#fff;color:#23323A;margin-top:16px;padding:18px;border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.12);border:1px solid rgba(14,124,134,.08)}
+  .row{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:860px){.row{grid-template-columns:repeat(3,1fr)}}
+  label{display:block;margin-top:8px;font-weight:700;color:#12323A}
+  input,select{width:100%;padding:10px 12px;margin-top:6px;border-radius:10px;border:1px solid rgba(11,60,73,.25);outline:none}
+  .note{font-size:12px;color:#555;margin-top:4px}
+  .tabs{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .tab{padding:10px 14px;border-radius:12px;border:1px solid rgba(11,60,73,.25);cursor:pointer;background:#FAFDFF}
+  .tab.active{background:var(--primary);color:#fff;border-color:transparent}
+  .section{display:none;margin-top:12px}
+  .section.active{display:block}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{margin-top:16px;background:var(--accent);color:#003038;font-weight:700;border:none;border-radius:12px;padding:14px 18px;cursor:pointer;box-shadow:0 8px 20px rgba(6,182,212,.35)}
+  .btn-alt{margin-top:16px;background:#E6F7FB;color:#003038;border:1px solid rgba(6,182,212,.35);border-radius:12px;padding:14px 18px;cursor:pointer}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
+  .kpi{border:1px solid rgba(11,60,73,.15);border-radius:12px;padding:12px;background:#FAFDFF}
+  .kpi .label{color:#46606A;font-size:12px}
+  .kpi .value{font-size:22px;font-weight:800;color:var(--secondary)}
+  .table-wrap{margin-top:14px;overflow-x:auto}
+  table.tbl{width:100%;min-width:620px;border-collapse:collapse;background:#F3FCFF;border:1px solid rgba(6,182,212,.25)}
+  table.tbl th,table.tbl td{padding:10px;border-bottom:1px solid rgba(6,182,212,.15);text-align:left}
+  table.tbl th{background:#E6F7FB;font-weight:700}
+  table.tbl tr:last-child td{border-bottom:none}
+  .disclaimer{color:#E6F7FB;text-align:center;font-size:12px;margin-top:14px;line-height:1.5}
+  .credits{text-align:center;font-size:12px;margin-top:6px;color:#C9EEF6}
+  .credits strong{color:#fff}
+  @media print {
+    body{background:#fff}
+    .banner{box-shadow:none}
+    .card{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="banner">
+      <div class="brand">
+        <h1>Nexus Contabilidade Tech</h1>
+        <small>Calculadora Tributária — Médicos (v6)</small>
+      </div>
+      <div class="contacts">
+        📞 (83) 98813-1677<br/>
+        📸 <a href="https://instagram.com/nexuscontabilidadetech" target="_blank">@nexuscontabilidadetech</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <label for="receita">Faturamento Bruto (R$)</label>
+          <input type="number" id="receita" value="50000" inputmode="decimal" />
+        </div>
+        <div>
+          <label for="rbt12">Faturamento Bruto acumulado 12 meses — RBT12 (R$)</label>
+          <input type="number" id="rbt12" value="600000" inputmode="decimal" />
+        </div>
+        <div>
+          <label for="folha">Folha + pró-labore (R$)</label>
+          <input type="number" id="folha" value="12000" inputmode="decimal" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="despesas">Despesas operacionais (R$)</label>
+          <input type="number" id="despesas" value="8000" inputmode="decimal" />
+        </div>
+        <div>
+          <label for="iss_pf">ISS PF (%)</label>
+          <input type="number" id="iss_pf" value="0" inputmode="decimal" />
+        </div>
+        <div>
+          <label for="iss_lp">ISS LP (%)</label>
+          <input type="number" id="iss_lp" value="5" inputmode="decimal" />
+        </div>
+      </div>
+      <div class="note">⚠️ Digite apenas números, sem ponto ou vírgula (ex.: 50000). Para o Simples, a alíquota efetiva usa o <strong>RBT12</strong>.</div>
+
+      <div class="tabs">
+        <div class="tab active" data-target="simp">Simples Nacional</div>
+        <div class="tab" data-target="lucro">Lucro Presumido</div>
+        <div class="tab" data-target="pfisica">Pessoa Física</div>
+      </div>
+
+      <!-- Simples Nacional -->
+      <div class="section active" id="simp">
+        <div class="row">
+          <div>
+            <label for="anexo">Anexo (auto pelo Fator R ≥ 28%)</label>
+            <select id="anexo">
+              <option value="auto" selected>Automático</option>
+              <option value="III">Anexo III</option>
+              <option value="V">Anexo V</option>
+            </select>
+          </div>
+          <div>
+            <label for="atividade">Atividade</label>
+            <select id="atividade">
+              <option value="servicos" selected>Serviços médicos</option>
+              <option value="comercio">Comércio</option>
+            </select>
+          </div>
+        </div>
+        <small style="color:#46606A">Fórmula oficial: (RBT12 × alíquota nominal − parcela a deduzir) ÷ RBT12 = alíquota efetiva. Aplicada ao faturamento bruto mensal.</small>
+      </div>
+
+      <!-- Lucro Presumido -->
+      <div class="section" id="lucro">
+        <div class="row">
+          <div>
+            <label for="inss_patronal">INSS Patronal sobre folha %</label>
+            <input type="number" id="inss_patronal" value="20" />
+          </div>
+          <div>
+            <label for="pis_cofins">PIS/COFINS cumulativo %</label>
+            <input type="number" id="pis_cofins" value="3.65" />
+          </div>
+          <div>
+            <label for="equip_hosp">Equiparação hospitalar</label>
+            <select id="equip_hosp">
+              <option value="nao" selected>Não aplicar</option>
+              <option value="sim">Aplicar (base 8%)</option>
+            </select>
+          </div>
+        </div>
+        <small style="color:#46606A">Modelo ilustrativo: base presumida de 32% (serviços) ou 8% com equiparação; IRPJ 15% + CSLL 9% sobre a base. ISS configurável.</small>
+      </div>
+
+      <!-- Pessoa Física -->
+      <div class="section" id="pfisica">
+        <div class="row">
+          <div>
+            <label for="desp_pf">Despesas dedutíveis (R$)</label>
+            <input type="number" id="desp_pf" value="0" />
+          </div>
+          <div>
+            <label for="inss_pf">INSS (R$) — autônomo</label>
+            <input type="number" id="inss_pf" value="0" />
+          </div>
+          <div>
+            <label for="aliq_max">Usar alíquota efetiva teto? (27,5%)</label>
+            <select id="aliq_max">
+              <option value="auto" selected>Calcular pela tabela</option>
+              <option value="teto">Forçar 27,5%</option>
+            </select>
+          </div>
+        </div>
+        <small style="color:#46606A">Obs.: Para Pessoa Física, não há "folha"; informe apenas despesas dedutíveis, INSS e ISS, se houver.</small>
+      </div>
+
+      <div class="actions">
+        <button class="btn" onclick="calcular()">Comparar regimes</button>
+        <button class="btn-alt" onclick="window.print()">Exportar PDF (imprimir)</button>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="label">Fator R</div><div class="value" id="k_fator">0%</div></div>
+        <div class="kpi"><div class="label">Anexo sugerido</div><div class="value" id="k_anexo">—</div></div>
+        <div class="kpi"><div class="label">Alíquota efetiva (Simples) — via RBT12</div><div class="value" id="k_aliq_s">—</div></div>
+        <div class="kpi"><div class="label">Alíquota efetiva PF (base tributável)</div><div class="value" id="k_ef_pf">—</div></div>
+        <div class="kpi"><div class="label">Ponto de equilíbrio (aprox.)</div><div class="value" id="k_peq">—</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tbl" id="tabela_impostos">
+          <thead>
+            <tr>
+              <th>Regime</th>
+              <th>Imposto/Mês (R$)</th>
+              <th>Alíquota efetiva (%)</th>
+              <th>Imposto/ano (R$)</th>
+            </tr>
+          </thead>
+          <tbody id="tabela_resultados">
+            <tr><td colspan="4">Informe os dados e clique em comparar.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tbl" id="tabela_financeira">
+          <thead>
+            <tr>
+              <th>Regime</th>
+              <th>Lucro líquido (R$)</th>
+              <th>Margem líquida (%)</th>
+            </tr>
+          </thead>
+          <tbody id="tabela_fin">
+            <tr><td colspan="3">Resultados financeiros aparecerão aqui após o cálculo.</td></tr>
+          </tbody>
+        </table>
+      
+      <div class="table-wrap" style="margin-top:18px">
+        <div style="font-weight:700;margin-bottom:10px;color:#12323A">Gráfico — Alíquota Efetiva (%) sobre o Faturamento Bruto</div>
+        <canvas id="efChart" style="width:100%;height:280px;background:#FAFDFF;border:1px solid rgba(6,182,212,.25);border-radius:12px"></canvas>
+      </div>
+</div>
+    
+      <div class="card" style="margin-top:16px">
+        <h3 style="margin:0 0 8px 0;color:#12323A;font-size:16px">Como calculamos (explicação rápida)</h3>
+        <div class="note" style="margin-top:2px;color:#46606A">Resumo didático para quem não é da área.</div>
+        <details style="margin-top:10px">
+          <summary style="cursor:pointer;font-weight:700;color:#0B3C49">Simples Nacional</summary>
+          <div style="margin-top:8px;color:#23323A">
+            <p><strong>Alíquota efetiva</strong> é obtida pela fórmula oficial: <em>(RBT12 × alíquota nominal − parcela a deduzir) ÷ RBT12</em>. 
+            Usamos o <strong>RBT12</strong> (soma do faturamento dos últimos 12 meses) para descobrir a alíquota efetiva e aplicamos sobre o faturamento bruto mensal.</p>
+            <p>O <strong>Fator R</strong> (&ge; 28%) define automaticamente o Anexo sugerido (III ou V), mas você pode escolher manualmente.</p>
+          </div>
+        </details>
+        <details style="margin-top:10px">
+          <summary style="cursor:pointer;font-weight:700;color:#0B3C49">Lucro Presumido</summary>
+          <div style="margin-top:8px;color:#23323A">
+            <p>Neste modo <strong>sintético</strong> (v8.1), consideramos apenas <strong>IRPJ + CSLL</strong> sobre a <em>base presumida</em> e <strong>PIS/COFINS</strong> sobre a <em>receita</em>:</p>
+            <ul style="margin:6px 0 8px 18px">
+<li>Base presumida = Receita × 32% (ou 8% com equiparação hospitalar).</li>
+<li>IRPJ + CSLL = 24% × Base presumida.</li>
+<li>PIS/COFINS = % informado × Receita (padrão 3,65%).</li>
+<li>ISS = 5% × Receita.</li>
+</ul>
+<p><strong>Total do LP</strong> = (24% × Base) + (PIS/COFINS × Receita) + (ISS = 5% × Receita).</p>
+            <p><strong>Total do LP (simplificado)</strong> = (24% × Base) + (3,65% × Receita). A <em>alíquota efetiva</em> exibida é Total ÷ Receita.</p>
+          </div>
+        </details>
+        <details style="margin-top:10px">
+          <summary style="cursor:pointer;font-weight:700;color:#0B3C49">Pessoa Física</summary>
+          <div style="margin-top:8px;color:#23323A">
+            <p>A base típica da PF é: <em>Receita − Despesas dedutíveis − INSS</em> (não existe &ldquo;folha&rdquo;). 
+            Calculamos o IR pela tabela mensal ou, se você escolher, aplicamos o teto de <strong>27,5%</strong> sobre a base.</p>
+            <ul style="margin:6px 0 8px 18px">
+              <li>Total PF = IR calculado + INSS informado + ISS (alíquota % × receita, se configurado).</li>
+              <li>Nos <strong>KPIs</strong>, mostramos a alíquota da PF sobre a <em>base tributável</em>; na tabela comparativa, mostramos a alíquota sobre a <em>receita</em>.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+
+
+      </div>
+
+    <div class="disclaimer">
+      Cálculos meramente ilustrativos para triagem inicial. A apuração oficial depende de faturamento acumulado, faixas/redutores do Simples, CNAE, regras municipais (ISS), benefícios, deduções e situação individual do contribuinte.
+    </div>
+    <div class="credits">
+      Criada por <strong>Contador Lenilton Lopes</strong> e <strong>Gilberto Magalhães</strong>.
+    </div>
+  </div>
+
+<script>
+  document.addEventListener('click', function(e){
+    if(e.target.classList.contains('tab')){
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+      e.target.classList.add('active');
+      document.getElementById(e.target.dataset.target).classList.add('active');
+    }
+  });
+
+  function br(v){ return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+
+  // Tabelas oficiais (vigentes desde 2018): Anexos III e V
+  const TABELA_SIMPLES = {
+    'III': [
+      {lim:180000, aliq:0.06, pd:0},
+      {lim:360000, aliq:0.112, pd:9360},
+      {lim:720000, aliq:0.135, pd:17640},
+      {lim:1800000, aliq:0.16, pd:35640},
+      {lim:3600000, aliq:0.21, pd:125640},
+      {lim:4800000, aliq:0.33, pd:648000}
+    ],
+    'V': [
+      {lim:180000, aliq:0.155, pd:0},
+      {lim:360000, aliq:0.18, pd:4500},
+      {lim:720000, aliq:0.195, pd:9900},
+      {lim:1800000, aliq:0.205, pd:17100},
+      {lim:3600000, aliq:0.23, pd:62100},
+      {lim:4800000, aliq:0.305, pd:540000}
+    ]
+  };
+
+  function aliquotaEfetivaSimples(anexo, rbt12){
+    if(!rbt12 || rbt12<=0) return 0;
+    const tabela = TABELA_SIMPLES[anexo];
+    if(!tabela) return 0;
+    let faixa = tabela.find(f => rbt12 <= f.lim) || tabela[tabela.length - 1];
+    const efetiva = ((rbt12 * faixa.aliq) - faixa.pd) / rbt12;
+    return Math.max(0, efetiva);
+  }
+
+  const IR_TABELA = [
+    {lim:2259.20,aliq:0.00,ded:0.00},
+    {lim:2826.65,aliq:0.075,ded:169.44},
+    {lim:3751.05,aliq:0.15,ded:381.44},
+    {lim:4664.68,aliq:0.225,ded:662.77},
+    {lim:Infinity,aliq:0.275,ded:896.00}
+  ];
+
+  function irpf(mensal){
+    let base = mensal;
+    for(const f of IR_TABELA){
+      if(base <= f.lim) return Math.max(0, base * f.aliq - f.ded);
+    }
+    return 0;
+  }
+
+  function calcular(){
+    const receita = parseFloat(document.getElementById('receita').value)||0;
+    const rbt12 = parseFloat(document.getElementById('rbt12').value)||0;
+    const folha = parseFloat(document.getElementById('folha').value)||0;
+    const despesas = parseFloat(document.getElementById('despesas').value)||0;
+
+    // SIMPLES
+    const atividade = document.getElementById('atividade').value;
+    let fatorR = receita>0 ? (folha/receita)*100 : 0;
+    let anexoAuto = fatorR>=28 ? 'III' : 'V';
+    let anexoEscolha = document.getElementById('anexo').value;
+    let anexo = (anexoEscolha==='III'||anexoEscolha==='V') ? anexoEscolha : anexoAuto;
+
+    // Alíquota efetiva via RBT12
+    let aliqEfS = aliquotaEfetivaSimples(anexo, rbt12);
+    // Caso atividade seja comércio, manter exemplo simples com 4%
+    if(atividade==='comercio'){ aliqEfS = 0.04; }
+
+    let impSimples = receita * aliqEfS;
+
+    // LUCRO PRESUMIDO
+    const inssPatr = (parseFloat(document.getElementById('inss_patronal').value)||0)/100;
+    const pisCof = (parseFloat(document.getElementById('pis_cofins').value)||0)/100;
+    const equip = (document.getElementById('equip_hosp').value === 'sim');
+    const iss_lp = (parseFloat(document.getElementById('iss_lp').value)||0)/100;
+    const basePerc = equip ? 0.08 : 0.32; // equiparação hospitalar reduz base para 8%
+    const basePresumida = basePerc * receita;
+    const irpjCsll = 0.24 * basePresumida;
+    const iss = iss_lp * receita;
+    const pisCofins = pisCof * receita;
+    const inssPatronal = inssPatr * folha;
+    const totalLP = irpjCsll + pisCofins + iss;  // incluído ISS (5% × receita) // v8.1: apenas IRPJ+CSLL (24% sobre base) + PIS/COFINS (3,65% sobre receita)
+
+    // PESSOA FÍSICA
+    const desp_pf = parseFloat(document.getElementById('desp_pf').value)||0;
+    const inss_pf = parseFloat(document.getElementById('inss_pf').value)||0;
+    const modoPf = document.getElementById('aliq_max').value;
+    const iss_pf = (parseFloat(document.getElementById('iss_pf').value)||0)/100;
+    const rendaTrib = Math.max(0, receita - despesas - desp_pf - inss_pf); // PF não considera 'folha'
+    let irpfCalc = (modoPf==='teto') ? 0.275 * rendaTrib : irpf(rendaTrib);
+    const totalPF = Math.max(0, irpfCalc + inss_pf + (iss_pf * receita));
+
+    // KPIs
+    document.getElementById('k_fator').textContent = fatorR.toFixed(1)+'%';
+    document.getElementById('k_anexo').textContent = 'Anexo '+anexo;
+    document.getElementById('k_aliq_s').textContent = (aliqEfS*100).toFixed(2)+'%';
+    // Efetiva PF sobre base tributável
+    const baseTribPF = Math.max(0, rendaTrib);
+    const effP_base = baseTribPF>0 ? ( (totalPF) / baseTribPF )*100 : 0;
+    document.getElementById('k_ef_pf').textContent = effP_base.toFixed(2)+'%';
+
+    // Tabela principal (impostos)
+    const effS = receita>0 ? (impSimples/receita)*100 : 0;
+    const effL = receita>0 ? (totalLP/receita)*100 : 0;
+    const effP_receita = receita>0 ? (totalPF/receita)*100 : 0;
+
+    const linhas = [
+      ['Simples Nacional', br(impSimples), effS.toFixed(2)+'%', br(impSimples*12)],
+      ['Lucro Presumido' + (equip ? ' (equip.)' : ''), br(totalLP), effL.toFixed(2)+'%', br(totalLP*12)],
+      ['Pessoa Física', br(totalPF), effP_receita.toFixed(2)+'%', br(totalPF*12)]
+    ];
+    const tbody = document.getElementById('tabela_resultados');
+    tbody.innerHTML = linhas.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td><td>${l[2]}</td><td>${l[3]}</td></tr>`).join('');
+
+    // Resultados financeiros
+    const lucroS = receita - despesas - folha - impSimples;
+    const lucroL = receita - despesas - folha - totalLP;
+    const lucroP = receita - despesas - folha - totalPF;
+
+    const margemS = receita>0 ? (lucroS/receita)*100 : 0;
+    const margemL = receita>0 ? (lucroL/receita)*100 : 0;
+    const margemP = receita>0 ? (lucroP/receita)*100 : 0;
+
+    const tfin = document.getElementById('tabela_fin');
+    const finRows = [
+      ['Simples Nacional', br(lucroS), margemS.toFixed(2)+'%'],
+      ['Lucro Presumido' + (equip ? ' (equip.)' : ''), br(lucroL), margemL.toFixed(2)+'%'],
+      ['Pessoa Física', br(lucroP), margemP.toFixed(2)+'%']
+    ];
+    tfin.innerHTML = finRows.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td><td>${l[2]}</td></tr>`).join('');
+
+    // Ponto de equilíbrio aproximado
+    const effMin = Math.max(0, Math.min(effS, effL, effP_receita))/100;
+    const despesasFixas = folha + despesas;
+
+    const peq = (1 - effMin) > 0 ? despesasFixas / (1 - effMin) : 0;
+    document.getElementById('k_peq').textContent = br(peq);
+
+    // Desenha gráfico de barras com as alíquotas efetivas (%)
+    drawChart([
+      {label:'Simples', value: effS},
+      {label:'Presumido' + (equip ? ' (equip.)' : ''), value: effL},
+      {label:'Pessoa Física', value: effP_receita}
+    ]);
+  }
+
+  // Função para desenhar gráfico simples (sem libs) no canvas
+  function drawChart(data){
+    const canvas = document.getElementById('efChart');
+    if(!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const cssWidth = canvas.clientWidth;
+    const cssHeight = canvas.clientHeight;
+    canvas.width = Math.floor(cssWidth * dpr);
+    canvas.height = Math.floor(cssHeight * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    // Estilos
+    const bg = '#FAFDFF';
+    const axis = 'rgba(11,60,73,.4)';
+    const barColors = ['#0E7C86','#06B6D4','#0B3C49'];
+
+    // Limpar
+    ctx.fillStyle = bg;
+    ctx.fillRect(0,0,cssWidth,cssHeight);
+
+    const padding = {top: 24, right: 20, bottom: 48, left: 44};
+    const w = cssWidth - padding.left - padding.right;
+    const h = cssHeight - padding.top - padding.bottom;
+
+    // Encontrar máximo com folga
+    const maxVal = Math.max(10, Math.ceil(Math.max(...data.map(d=>d.value)) / 5) * 5);
+    const ySteps = 5;
+
+    // Eixos
+    ctx.strokeStyle = axis;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padding.left, padding.top);
+    ctx.lineTo(padding.left, padding.top + h);
+    ctx.lineTo(padding.left + w, padding.top + h);
+    ctx.stroke();
+
+    // Grid e labels Y
+    ctx.fillStyle = axis;
+    ctx.font = '12px Arial';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for(let i=0;i<=ySteps;i++){
+      const yVal = (maxVal / ySteps) * i;
+      const y = padding.top + h - (yVal / maxVal) * h;
+      ctx.globalAlpha = 0.3;
+      ctx.beginPath();
+      ctx.moveTo(padding.left, y);
+      ctx.lineTo(padding.left + w, y);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillText(yVal.toFixed(0)+'%', padding.left - 6, y);
+    }
+
+    // Barras
+    const n = data.length;
+    const gap = 18;
+    const barWidth = (w - gap*(n+1)) / n;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+
+    data.forEach((d, i)=>{
+      const x = padding.left + gap + i*(barWidth+gap);
+      const barH = (d.value / maxVal) * h;
+      const y = padding.top + h - barH;
+      ctx.fillStyle = barColors[i % barColors.length];
+      ctx.fillRect(x, y, barWidth, barH);
+
+      // Label da barra (valor)
+      ctx.fillStyle = '#0B3C49';
+      ctx.font = '12px Arial';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(d.value.toFixed(2)+'%', x + barWidth/2, y - 6);
+
+      // Label X
+      ctx.textBaseline = 'top';
+      ctx.fillText(d.label, x + barWidth/2, padding.top + h + 8);
+    });
+  }
+</script>
+</body>
+</html>
